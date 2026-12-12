@@ -1,0 +1,58 @@
+{
+  "name": "Sekîne — İbadet ve Zikir Takibi",
+  "short_name": "Sekîne",
+  "description": "Çevrimdışı çalışan modern İslami namaz takibi, ergonomik zikirmatik, günün ayet ve hadisi ile ibadet çizelgeleri uygulaması.",
+  "lang": "tr",
+  "dir": "ltr",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#FBF9F6",
+  "theme_color": "#5B927D",
+  "categories": ["lifestyle", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Zikirmatik",
+      "short_name": "Zikir",
+      "description": "Zikirmatik ekranını aç",
+      "url": "./index.html#dhikr",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Namaz Takibi",
+      "short_name": "Namazlar",
+      "description": "Günlük namazları işaretle",
+      "url": "./index.html#prayers",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

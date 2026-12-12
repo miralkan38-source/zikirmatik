@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#5B927D" id="meta-theme-color">
+  <meta name="description" content="Sekîne — Çevrimdışı çalışan modern İslami namaz takibi, ergonomik zikirmatik, günün ayet ve hadisi ile ibadet çizelgeleri.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sekîne">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+
+  <title>Sekîne — İbadet ve Zikir Takibi</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Sticky Top Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="34" height="34">
+            <rect width="40" height="40" rx="11" fill="var(--emerald-deep)"/>
+            <g transform="translate(20,20)" fill="none" stroke="var(--gold)" stroke-width="1.6">
+              <rect x="-9" y="-9" width="18" height="18" rx="2"/>
+              <rect x="-9" y="-9" width="18" height="18" rx="2" transform="rotate(45)"/>
+            </g>
+            <path d="M21.8 14.8 C18.5 15.1 16 17.7 16 20.9 C16 24.1 18.5 26.7 21.8 27 C23.3 27.1 24.7 26.5 25.7 25.5 C24.5 26 23.2 25.9 22 25.3 C19.8 24.3 18.8 21.7 19.6 19.4 C20.3 17.6 21.8 16.4 23.7 16.1 C23.1 15.3 22.4 14.7 21.8 14.8 Z" fill="var(--gold-light)"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Sekîne</h1>
+          <p class="brand-date" id="header-date-text">Yükleniyor...</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btn-toggle-vibrate" aria-label="Titreşimi aç veya kapat" title="Titreşim Geri Bildirimi">
+          <svg class="icon-vibrate-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="7" y="4" width="10" height="16" rx="2.2"/>
+            <path d="M3.5 8.5v7M1.5 10.5v3M20.5 8.5v7M22.5 10.5v3"/>
+          </svg>
+          <svg class="icon-vibrate-off hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="7" y="4" width="10" height="16" rx="2.2"/>
+            <path d="M3 3l18 18"/>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="btn-toggle-theme" aria-label="Gece veya gündüz modunu değiştir" title="Gece Modu">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4.5"/>
+            <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Views Container -->
+    <main class="app-main" id="app-main">
+      <!-- ==================== 1. ANA SAYFA ==================== -->
+      <section class="tab-view active" id="view-home" role="tabpanel" aria-labelledby="tab-home">
+        <!-- Hero Greeting & Daily Snapshot -->
+        <div class="hero-card">
+          <div class="hero-ornament" aria-hidden="true"></div>
+          <div class="hero-top">
+            <div>
+              <p class="hero-bismillah" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيمِ</p>
+              <h2 class="hero-greeting" id="home-greeting">Hayırlı Günler</h2>
+            </div>
+            <span class="hijri-pill" id="home-hijri-badge">—</span>
+          </div>
+
+          <div class="hero-stats-grid">
+            <button type="button" class="hero-stat-tile" id="home-jump-prayers">
+              <div class="stat-tile-head">
+                <span class="stat-tile-label">Bugünkü Namazlar</span>
+                <span class="stat-tile-arrow" aria-hidden="true">›</span>
+              </div>
+              <div class="stat-tile-val-row">
+                <strong class="stat-tile-value" id="home-prayer-summary">0 / 6</strong>
+                <span class="stat-tile-pct" id="home-prayer-pct">%0</span>
+              </div>
+              <div class="mini-progress-track">
+                <div class="mini-progress-fill" id="home-prayer-bar" style="width: 0%"></div>
+              </div>
+            </button>
+
+            <button type="button" class="hero-stat-tile" id="home-jump-dhikr">
+              <div class="stat-tile-head">
+                <span class="stat-tile-label">Bugünkü Zikir</span>
+                <span class="stat-tile-arrow" aria-hidden="true">›</span>
+              </div>
+              <div class="stat-tile-val-row">
+                <strong class="stat-tile-value" id="home-dhikr-summary">0</strong>
+                <span class="stat-tile-sub">adet</span>
+              </div>
+              <p class="stat-tile-hint" id="home-active-dhikr-name">Sübhanallah</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily Wisdom Day Controls -->
+        <div class="wisdom-bar">
+          <div class="wisdom-bar-title">
+            <span class="gold-dot" aria-hidden="true"></span>
+            <span id="wisdom-day-label">Günün Ayeti ve Hadisi</span>
+          </div>
+          <div class="wisdom-nav">
+            <button type="button" class="chip-btn" id="btn-wisdom-prev" aria-label="Önceki günün ayet ve hadisi">‹</button>
+            <button type="button" class="chip-btn chip-today hidden" id="btn-wisdom-today">Bugün</button>
+            <button type="button" class="chip-btn" id="btn-wisdom-next" aria-label="Sonraki günün ayet ve hadisi">›</button>
+          </div>
+        </div>
+
+        <!-- Günün Ayeti Card -->
+        <article class="wisdom-card wisdom-card--ayah" aria-label="Günün Ayeti">
+          <div class="wisdom-card-header">
+            <span class="wisdom-badge wisdom-badge--emerald">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              </svg>
+              Günün Ayeti
+            </span>
+            <span class="wisdom-theme-tag" id="ayah-theme">Huzur ve Zikir</span>
+          </div>
+
+          <blockquote class="wisdom-quote" id="ayah-text"></blockquote>
+
+          <div class="wisdom-source">
+            <strong id="ayah-ref"></strong>
+            <span class="source-publisher">Diyanet İşleri Başkanlığı Meali • kuran.diyanet.gov.tr</span>
+          </div>
+
+          <div class="wisdom-actions">
+            <button type="button" class="action-btn" id="btn-copy-ayah">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>Kopyala</span>
+            </button>
+            <button type="button" class="action-btn action-btn--primary" id="btn-share-ayah">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>
+              </svg>
+              <span>Paylaş</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Günün Hadisi Card -->
+        <article class="wisdom-card wisdom-card--hadith" aria-label="Günün Hadisi">
+          <div class="wisdom-card-header">
+            <span class="wisdom-badge wisdom-badge--gold">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+              Günün Hadisi
+            </span>
+            <span class="wisdom-theme-tag" id="hadith-theme">Sünnet-i Seniyye</span>
+          </div>
+
+          <blockquote class="wisdom-quote" id="hadith-text"></blockquote>
+
+          <div class="wisdom-source">
+            <strong id="hadith-ref"></strong>
+            <span class="source-publisher" id="hadith-book"></span>
+          </div>
+
+          <div class="wisdom-actions">
+            <button type="button" class="action-btn" id="btn-copy-hadith">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>Kopyala</span>
+            </button>
+            <button type="button" class="action-btn action-btn--gold" id="btn-share-hadith">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>
+              </svg>
+              <span>Paylaş</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Combined Share Strip -->
+        <div class="combined-share-row">
+          <button type="button" class="text-action-btn" id="btn-share-both">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+              <polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
+            </svg>
+            Günün Ayet ve Hadisini Birlikte Paylaş
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== 2. NAMAZLAR ==================== -->
+      <section class="tab-view" id="view-prayers" role="tabpanel" aria-labelledby="tab-prayers">
+        <!-- Date Navigation Bar -->
+        <div class="card date-nav-card">
+          <div class="date-quick-pills" role="group" aria-label="Hızlı tarih seçimi">
+            <button type="button" class="date-pill" data-offset="-1" id="pill-yesterday">Dün</button>
+            <button type="button" class="date-pill active" data-offset="0" id="pill-today">Bugün</button>
+            <button type="button" class="date-pill" data-offset="1" id="pill-tomorrow">Yarın</button>
+          </div>
+
+          <div class="date-stepper">
+            <button type="button" class="stepper-btn" id="btn-date-prev" aria-label="Önceki gün">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+
+            <label class="date-picker-trigger" for="prayer-date-input">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              <span id="prayer-date-display">Bugün</span>
+              <input type="date" id="prayer-date-input" class="native-date-input" aria-label="Tarih seç">
+            </label>
+
+            <button type="button" class="stepper-btn" id="btn-date-next" aria-label="Sonraki gün">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily Prayer Progress Summary -->
+        <div class="card prayer-summary-card">
+          <div class="progress-ring-wrap">
+            <svg class="prayer-ring-svg" viewBox="0 0 88 88" width="84" height="84">
+              <circle class="ring-track" cx="44" cy="44" r="36" fill="none" stroke-width="7"/>
+              <circle class="ring-fill" id="prayer-ring-circle" cx="44" cy="44" r="36" fill="none" stroke-width="7" stroke-linecap="round"
+                      stroke-dasharray="226.195" stroke-dashoffset="226.195"/>
+            </svg>
+            <span class="ring-center-pct" id="prayer-pct-label">%0</span>
+          </div>
+
+          <div class="prayer-summary-info">
+            <h2 class="summary-title" id="prayer-status-title">Günlük Vakit Takibi</h2>
+            <p class="summary-sub" id="prayer-status-sub">Vakit namazlarını kıldıkça işaretleyin.</p>
+            <div class="summary-badges">
+              <span class="mini-badge mini-badge--emerald" id="prayer-fard-count">Farz: 0/5</span>
+              <span class="mini-badge mini-badge--gold" id="prayer-nafile-count">Nafile: 0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Vakit Farz (+ Vitir) -->
+        <div class="section-block">
+          <div class="section-header">
+            <h3 class="section-title">5 Vakit Farz ve Vitir</h3>
+            <span class="section-meta" id="fard-section-meta">0 / 6 tamamlandı</span>
+          </div>
+          <div class="prayer-list" id="fard-prayer-list"></div>
+        </div>
+
+        <!-- Nafile Namazlar -->
+        <div class="section-block">
+          <div class="section-header">
+            <h3 class="section-title">Nafile Namazlar ve İbadetler</h3>
+            <button type="button" class="pill-add-btn" id="btn-open-nafile-modal">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Nafile Ekle
+            </button>
+          </div>
+          <div class="prayer-list" id="nafile-prayer-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. ZİKİRMATİK ==================== -->
+      <section class="tab-view tab-view--dhikr" id="view-dhikr" role="tabpanel" aria-labelledby="tab-dhikr">
+        <!-- Top Dhikr Horizontal Selector -->
+        <div class="dhikr-selector-wrap">
+          <div class="dhikr-chips" id="dhikr-chip-list" role="listbox" aria-label="Zikir seçimi"></div>
+          <button type="button" class="dhikr-add-chip" id="btn-open-new-dhikr" aria-label="Yeni özel zikir ekle" title="Yeni Zikir Ekle">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+
+        <!-- SAFE UPPER CONTROL BAR (Separated from thumb button to prevent accidental taps) -->
+        <div class="dhikr-top-controls" aria-label="Zikir düzeltme ve harici ekleme araçları">
+          <button type="button" class="safe-ctrl-btn safe-ctrl-btn--minus" id="btn-dhikr-minus" aria-label="Zikir sayısını bir azalt">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>-1 Düzelt</span>
+          </button>
+
+          <button type="button" class="safe-ctrl-btn safe-ctrl-btn--external" id="btn-open-external">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+            <span>Harici Ekle</span>
+          </button>
+
+          <div class="safe-ctrl-icons">
+            <button type="button" class="safe-icon-btn" id="btn-edit-dhikr" aria-label="Aktif zikri düzenle" title="Zikri Düzenle / Hedef">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+            </button>
+            <button type="button" class="safe-icon-btn" id="btn-reset-today-dhikr" aria-label="Bugünkü sayıyı sıfırla" title="Bugünkü Sayıyı Sıfırla">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Dhikr Information Card -->
+        <div class="dhikr-info-card">
+          <p class="dhikr-arabic" id="dhikr-arabic" lang="ar" dir="rtl">سُبْحَانَ اللَّهِ</p>
+          <h2 class="dhikr-name" id="dhikr-name">Sübhanallah</h2>
+          <p class="dhikr-reading" id="dhikr-reading">Allah’ı her türlü noksanlıktan tenzih ederim.</p>
+
+          <div class="dhikr-meta-strip">
+            <div class="dhikr-meta-item">
+              <span class="meta-label">Hedef</span>
+              <strong class="meta-val" id="dhikr-target-val">33</strong>
+            </div>
+            <div class="meta-divider" aria-hidden="true"></div>
+            <div class="dhikr-meta-item">
+              <span class="meta-label">Tam Tur</span>
+              <strong class="meta-val" id="dhikr-rounds-val">0</strong>
+            </div>
+            <div class="meta-divider" aria-hidden="true"></div>
+            <div class="dhikr-meta-item">
+              <span class="meta-label">Bugün</span>
+              <strong class="meta-val" id="dhikr-today-val">0</strong>
+            </div>
+            <div class="meta-divider" aria-hidden="true"></div>
+            <div class="dhikr-meta-item">
+              <span class="meta-label">Genel</span>
+              <strong class="meta-val meta-val--gold" id="dhikr-total-val">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- ERGONOMIC BOTTOM-CENTER THUMB COUNTER STAGE -->
+        <div class="dhikr-stage">
+          <div class="dhikr-ring-container">
+            <svg class="dhikr-progress-svg" viewBox="0 0 260 260" aria-hidden="true">
+              <defs>
+                <linearGradient id="dhikrRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#E8CCA0"/>
+                  <stop offset="55%" stop-color="#8EC3AE"/>
+                  <stop offset="100%" stop-color="#5B927D"/>
+                </linearGradient>
+              </defs>
+              <circle class="dhikr-ring-bg" cx="130" cy="130" r="118" fill="none" stroke-width="10"/>
+              <circle class="dhikr-ring-progress" id="dhikr-ring-progress" cx="130" cy="130" r="118" fill="none" stroke="url(#dhikrRingGrad)" stroke-width="10" stroke-linecap="round"
+                      stroke-dasharray="741.416" stroke-dashoffset="741.416"/>
+            </svg>
+
+            <button type="button" class="dhikr-tap-btn" id="btn-dhikr-tap" aria-label="Zikir sayısını bir artır">
+              <span class="tap-ripple-layer" id="tap-ripple-layer" aria-hidden="true"></span>
+              <span class="tap-step-badge" id="dhikr-step-badge">0 / 33</span>
+              <span class="tap-main-count" id="dhikr-main-count">0</span>
+              <span class="tap-plus-hint">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Zikir Çek</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. ÇİZELGELER ==================== -->
+      <section class="tab-view" id="view-charts" role="tabpanel" aria-labelledby="tab-charts">
+        <!-- KPI Overview Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Bugünkü Zikir</span>
+            <strong class="kpi-value" id="kpi-today-dhikr">0</strong>
+            <span class="kpi-sub">toplam çekilen</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Genel Zikir</span>
+            <strong class="kpi-value kpi-value--gold" id="kpi-all-dhikr">0</strong>
+            <span class="kpi-sub">tüm zamanlar</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">7 Gün Namaz</span>
+            <strong class="kpi-value kpi-value--emerald" id="kpi-week-prayer">%0</strong>
+            <span class="kpi-sub">haftalık ortalama</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">İbadet Serisi</span>
+            <strong class="kpi-value" id="kpi-streak">0 gün</strong>
+            <span class="kpi-sub">kesintisiz takip</span>
+          </div>
+        </div>
+
+        <!-- Tüm Zikirler Çizelgesi -->
+        <div class="card section-card">
+          <div class="section-card-head">
+            <div>
+              <h2 class="card-title">Tüm Zikirler Çizelgesi</h2>
+              <p class="card-sub">Her zikrin günlük, genel toplam ve hedef ilerlemesi</p>
+            </div>
+            <span class="count-pill" id="charts-dhikr-count">0 zikir</span>
+          </div>
+
+          <div class="dhikr-table-header" aria-hidden="true">
+            <span>Zikir &amp; İlerleme</span>
+            <span class="col-num">Bugün</span>
+            <span class="col-num">Toplam</span>
+          </div>
+          <div class="dhikr-summary-list" id="charts-dhikr-list"></div>
+        </div>
+
+        <!-- Aylık / Haftalık İbadet Matrisi -->
+        <div class="card section-card">
+          <div class="section-card-head section-card-head--stack">
+            <div>
+              <h2 class="card-title">İbadet Takip Matrisi</h2>
+              <p class="card-sub">Namaz ve zikir düzeninizin gün bazlı görünümü</p>
+            </div>
+            <div class="segmented-control" role="tablist" aria-label="Matris görünümü">
+              <button type="button" class="seg-btn active" id="btn-matrix-weekly" role="tab" aria-selected="true">Haftalık Matris</button>
+              <button type="button" class="seg-btn" id="btn-matrix-monthly" role="tab" aria-selected="false">Aylık Isı Haritası</button>
+            </div>
+          </div>
+
+          <!-- Weekly Prayer + Dhikr Check Matrix -->
+          <div id="matrix-weekly-panel" class="matrix-panel">
+            <div class="weekly-matrix-scroll">
+              <div class="weekly-matrix" id="weekly-matrix-grid"></div>
+            </div>
+          </div>
+
+          <!-- Monthly Heatmap -->
+          <div id="matrix-monthly-panel" class="matrix-panel hidden">
+            <div class="month-nav-bar">
+              <button type="button" class="stepper-btn stepper-btn--sm" id="btn-month-prev" aria-label="Önceki ay">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <strong class="month-title" id="heatmap-month-title">Aralık 2026</strong>
+              <button type="button" class="stepper-btn stepper-btn--sm" id="btn-month-next" aria-label="Sonraki ay">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+
+            <div class="heatmap-weekdays" aria-hidden="true">
+              <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+            </div>
+            <div class="heatmap-grid" id="monthly-heatmap-grid"></div>
+
+            <div class="heatmap-legend">
+              <span>Az</span>
+              <span class="leg-box lvl-0"></span>
+              <span class="leg-box lvl-1"></span>
+              <span class="leg-box lvl-2"></span>
+              <span class="leg-box lvl-3"></span>
+              <span class="leg-box lvl-4"></span>
+              <span>Tam</span>
+            </div>
+
+            <div class="heatmap-day-detail" id="heatmap-day-detail">
+              Detay görmek için takvimden bir güne dokunun.
+            </div>
+          </div>
+        </div>
+
+        <!-- Veri Yedekleme & Geri Yükleme (JSON) -->
+        <div class="card section-card">
+          <div class="section-card-head">
+            <div>
+              <h2 class="card-title">Yedekleme ve Veri Yönetimi</h2>
+              <p class="card-sub">Verileriniz yalnızca cihazınızda (çevrimdışı) saklanır.</p>
+            </div>
+          </div>
+
+          <div class="backup-actions">
+            <button type="button" class="btn-solid btn-solid--emerald" id="btn-export-json">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              JSON Yedek İndir
+            </button>
+
+            <label class="btn-outline" for="input-import-json">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              JSON Geri Yükle
+              <input type="file" id="input-import-json" accept=".json,application/json" class="sr-only">
+            </label>
+          </div>
+
+          <div class="danger-zone">
+            <button type="button" class="btn-danger-link" id="btn-clear-all-data">Tüm kayıtlı verileri sıfırla</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Fixed 4-Tab Bottom Navigation -->
+    <nav class="bottom-nav" role="tablist" aria-label="Ana menü">
+      <button type="button" class="nav-tab active" id="tab-home" data-tab="home" role="tab" aria-selected="true" aria-controls="view-home">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5h-5.25v-6.25h-4.5v6.25H4.5A1.5 1.5 0 0 1 3 20v-9.5z"/>
+          </svg>
+        </span>
+        <span class="nav-label">Ana Sayfa</span>
+      </button>
+
+      <button type="button" class="nav-tab" id="tab-prayers" data-tab="prayers" role="tab" aria-selected="false" aria-controls="view-prayers">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3C8.5 6.2 6 8.8 6 13v8h12v-8c0-4.2-2.5-6.8-6-10z"/>
+            <path d="M9.5 14.5l1.8 1.8 3.5-3.8"/>
+          </svg>
+        </span>
+        <span class="nav-label">Namazlar</span>
+      </button>
+
+      <button type="button" class="nav-tab" id="tab-dhikr" data-tab="dhikr" role="tab" aria-selected="false" aria-controls="view-dhikr">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="11" r="7.5"/>
+            <circle cx="12" cy="11" r="2.2" fill="currentColor" stroke="none"/>
+            <path d="M12 18.5V22M9.5 21.5h5"/>
+          </svg>
+        </span>
+        <span class="nav-label">Zikirmatik</span>
+      </button>
+
+      <button type="button" class="nav-tab" id="tab-charts" data-tab="charts" role="tab" aria-selected="false" aria-controls="view-charts">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="12" width="4.5" height="8.5" rx="1.2"/>
+            <rect x="9.75" y="7.5" width="4.5" height="13" rx="1.2"/>
+            <rect x="16.5" y="3.5" width="4.5" height="17" rx="1.2"/>
+          </svg>
+        </span>
+        <span class="nav-label">Çizelgeler</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal 1: Harici Zikir Ekle -->
+  <div class="modal-backdrop hidden" id="modal-external" role="dialog" aria-modal="true" aria-labelledby="modal-external-title">
+    <div class="modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-external-title">Harici Zikir Ekle</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-external" aria-label="Kapat">✕</button>
+      </div>
+      <p class="modal-desc" id="external-modal-desc">Fiziki tesbihle çektiğiniz adedi doğrudan bugünkü ve genel toplamınıza ekleyin.</p>
+
+      <form id="form-external-add" class="modal-form">
+        <div class="form-group">
+          <label for="input-external-amount">Eklenecek Adet</label>
+          <input type="number" id="input-external-amount" inputmode="numeric" min="1" max="1000000" step="1" placeholder="Örn: 500" required>
+        </div>
+
+        <div class="quick-preset-row" aria-label="Hızlı ekleme miktarları">
+          <button type="button" class="preset-chip" data-ext-preset="33">+33</button>
+          <button type="button" class="preset-chip" data-ext-preset="99">+99</button>
+          <button type="button" class="preset-chip" data-ext-preset="100">+100</button>
+          <button type="button" class="preset-chip" data-ext-preset="500">+500</button>
+          <button type="button" class="preset-chip" data-ext-preset="1000">+1000</button>
+        </div>
+
+        <div class="modal-footer-btns">
+          <button type="button" class="btn-ghost" data-close-modal="modal-external">Vazgeç</button>
+          <button type="submit" class="btn-solid btn-solid--emerald">Toplama Ekle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Özel Zikir Ekle / Düzenle -->
+  <div class="modal-backdrop hidden" id="modal-dhikr-form" role="dialog" aria-modal="true" aria-labelledby="modal-dhikr-title">
+    <div class="modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-dhikr-title">Yeni Zikir Ekle</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-dhikr-form" aria-label="Kapat">✕</button>
+      </div>
+
+      <form id="form-dhikr" class="modal-form">
+        <input type="hidden" id="input-dhikr-id">
+
+        <div class="form-group">
+          <label for="input-dhikr-name">Zikir Adı *</label>
+          <input type="text" id="input-dhikr-name" maxlength="60" placeholder="Örn: Salavat-ı Tefriciye" required>
+        </div>
+
+        <div class="form-group">
+          <label for="input-dhikr-arabic">Arapça Yazılışı (İsteğe bağlı)</label>
+          <input type="text" id="input-dhikr-arabic" dir="rtl" lang="ar" maxlength="140" placeholder="اَللّٰهُمَّ صَلِّ عَلٰى سَيِّدِنَا مُحَمَّدٍ">
+        </div>
+
+        <div class="form-group">
+          <label for="input-dhikr-reading">Okunuşu / Anlamı (İsteğe bağlı)</label>
+          <input type="text" id="input-dhikr-reading" maxlength="140" placeholder="Örn: Allahümme salli alâ seyyidinâ Muhammed">
+        </div>
+
+        <div class="form-group">
+          <label for="input-dhikr-target">Günlük / Tur Hedefi (0 = Limitsiz)</label>
+          <input type="number" id="input-dhikr-target" inputmode="numeric" min="0" max="1000000" step="1" value="33" required>
+          <div class="quick-preset-row">
+            <button type="button" class="preset-chip" data-target-preset="33">33</button>
+            <button type="button" class="preset-chip" data-target-preset="99">99</button>
+            <button type="button" class="preset-chip" data-target-preset="100">100</button>
+            <button type="button" class="preset-chip" data-target-preset="1000">1000</button>
+            <button type="button" class="preset-chip" data-target-preset="0">Limitsiz</button>
+          </div>
+        </div>
+
+        <div class="modal-footer-btns">
+          <button type="button" class="btn-danger-outline hidden" id="btn-delete-dhikr">Zikri Sil</button>
+          <button type="button" class="btn-ghost" data-close-modal="modal-dhikr-form">Vazgeç</button>
+          <button type="submit" class="btn-solid btn-solid--emerald" id="btn-save-dhikr">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Özel Nafile İbadet Ekle -->
+  <div class="modal-backdrop hidden" id="modal-nafile-form" role="dialog" aria-modal="true" aria-labelledby="modal-nafile-title">
+    <div class="modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-nafile-title">Özel Nafile İbadet Ekle</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-nafile-form" aria-label="Kapat">✕</button>
+      </div>
+
+      <form id="form-nafile" class="modal-form">
+        <div class="form-group">
+          <label for="input-nafile-name">İbadet / Namaz Adı *</label>
+          <input type="text" id="input-nafile-name" maxlength="60" placeholder="Örn: Hacet Namazı, Şükür Namazı" required>
+        </div>
+
+        <div class="form-group">
+          <label for="input-nafile-desc">Açıklama / Rekât Bilgisi (İsteğe bağlı)</label>
+          <input type="text" id="input-nafile-desc" maxlength="90" placeholder="Örn: 2 rekât nafile namaz">
+        </div>
+
+        <div class="modal-footer-btns">
+          <button type="button" class="btn-ghost" data-close-modal="modal-nafile-form">Vazgeç</button>
+          <button type="submit" class="btn-solid btn-solid--emerald">Listeye Ekle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Genel Onay Diyaloğu -->
+  <div class="modal-backdrop hidden" id="modal-confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="modal-sheet modal-sheet--compact">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <h3 class="modal-title" id="confirm-title">Onaylıyor musunuz?</h3>
+      <p class="modal-desc" id="confirm-message"></p>
+      <div class="modal-footer-btns">
+        <button type="button" class="btn-ghost" id="btn-confirm-cancel">Vazgeç</button>
+        <button type="button" class="btn-solid btn-solid--emerald" id="btn-confirm-ok">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modular Offline-First Scripts (No bundler / works over HTTP, PWA, Capacitor, TWA, and file://) -->
+  <script src="./js/data.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/views/home.js"></script>
+  <script src="./js/views/prayers.js"></script>
+  <script src="./js/views/dhikr.js"></script>
+  <script src="./js/views/charts.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#87BDA7"/>
+      <stop offset="55%" stop-color="#68A08B"/>
+      <stop offset="100%" stop-color="#538874"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBF0D9"/>
+      <stop offset="50%" stop-color="#EBD1A5"/>
+      <stop offset="100%" stop-color="#D2B078"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="52%">
+      <stop offset="0%" stop-color="#B0DBC9" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#538874" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Base rounded background -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+
+  <!-- Subtle outer pastel champagne ring -->
+  <circle cx="256" cy="256" r="208" fill="none" stroke="url(#gold)" stroke-width="2.5" stroke-opacity="0.42"/>
+
+  <!-- Rub el Hizb (8-pointed geometric Islamic star) -->
+  <g transform="translate(256, 256)" fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="-112" y="-112" width="224" height="224" rx="14" stroke-width="9"/>
+    <rect x="-112" y="-112" width="224" height="224" rx="14" transform="rotate(45)" stroke-width="9"/>
+    <rect x="-92" y="-92" width="184" height="184" rx="10" stroke-width="2.5" stroke-opacity="0.50"/>
+    <rect x="-92" y="-92" width="184" height="184" rx="10" transform="rotate(45)" stroke-width="2.5" stroke-opacity="0.50"/>
+  </g>
+
+  <!-- Central Crescent -->
+  <path d="M274 188 C232 192 200 225 200 266 C200 307 232 340 274 344 C293 346 311 339 324 326 C309 332 292 331 277 324 C248 311 235 277 246 247 C254 224 274 208 298 205 C290 194 282 187 274 188 Z"
+        fill="url(#gold)"/>
+
+  <!-- Tasbih / Star accent dots -->
+  <circle cx="300" cy="252" r="10" fill="#FBF0D9"/>
+  <circle cx="256" cy="96" r="5" fill="#EBD1A5" fill-opacity="0.88"/>
+  <circle cx="256" cy="416" r="5" fill="#EBD1A5" fill-opacity="0.88"/>
+  <circle cx="96" cy="256" r="5" fill="#EBD1A5" fill-opacity="0.88"/>
+  <circle cx="416" cy="256" r="5" fill="#EBD1A5" fill-opacity="0.88"/>
+</svg>

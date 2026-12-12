@@ -1,0 +1,15 @@
+{
+  "appId": "com.sekine.ibadetzikir",
+  "appName": "Sekine",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#5B927D"
+    }
+  }
+}
