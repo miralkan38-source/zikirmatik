@@ -21,11 +21,11 @@ window.SekineHomeView = (function () {
     'Rebîülâhir',
     'Cemâziyelevvel',
     'Cemâziyelâhir',
-    'Receb',
+    'Recep',
     'Şaban',
     'Ramazan',
     'Şevval',
-    'Zilkâde',
+    'Zilkade',
     'Zilhicce'
   ];
 
@@ -64,18 +64,18 @@ window.SekineHomeView = (function () {
   }
 
   /**
-   * Android WebView / Chrome ICU'da Türkçe Hicrî ay/çağ verisinin
-   * Miladî ("MÖ ... Temmuz") olarak yanlış eşleşmesini önlemek için
-   * yalnızca sayısal (gün/ay/yıl) değerleri alır ve Türkçe Hicrî ay
-   * isimlerini doğrudan eşler; desteklenmiyorsa matematiksel hesaplama kullanır.
+   * Android Chrome / WebView ICU hatasını ("MÖ 3 Temmuz 1448") tamamen aşar:
+   * Yalnızca Latin rakamlı sayısal gün/ay/yıl okur, matematiksel Hicrî yılla
+   * doğrular ve Türkçe Hicrî ay isimlerini doğrudan kendi tablosundan eşler.
    */
   function getHijriDateLabel(date) {
     const targetDate = date instanceof Date ? date : new Date();
+    const mathHijri = computeHijriKuwaiti(targetDate);
     const calendars = ['islamic-umalqura', 'islamic-civil', 'islamic-tbla'];
 
     for (let i = 0; i < calendars.length; i++) {
       try {
-        const fmt = new Intl.DateTimeFormat('en-u-ca-' + calendars[i], {
+        const fmt = new Intl.DateTimeFormat('en-US-u-ca-' + calendars[i] + '-nu-latn', {
           day: 'numeric',
           month: 'numeric',
           year: 'numeric'
@@ -93,17 +93,17 @@ window.SekineHomeView = (function () {
           if (parts[p].type === 'year') hYear = parseInt(parts[p].value, 10);
         }
 
-        if (hYear >= 1300 && hYear <= 1700 && hMonth >= 1 && hMonth <= 12 && hDay >= 1 && hDay <= 30) {
+        const yearMatchesMath = Math.abs(hYear - mathHijri.year) <= 1;
+        if (yearMatchesMath && hMonth >= 1 && hMonth <= 12 && hDay >= 1 && hDay <= 30) {
           return hDay + ' ' + HIJRI_MONTHS_TR[hMonth - 1] + ' ' + hYear;
         }
       } catch (_) {
-        // Sonraki takvim / matematiksel yedek dene
+        // Sonraki takvim veya matematiksel yedek
       }
     }
 
-    const fallback = computeHijriKuwaiti(targetDate);
-    if (fallback.month >= 1 && fallback.month <= 12) {
-      return fallback.day + ' ' + HIJRI_MONTHS_TR[fallback.month - 1] + ' ' + fallback.year;
+    if (mathHijri.month >= 1 && mathHijri.month <= 12) {
+      return mathHijri.day + ' ' + HIJRI_MONTHS_TR[mathHijri.month - 1] + ' ' + mathHijri.year;
     }
     return 'Hicrî Takvim';
   }

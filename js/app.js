@@ -114,26 +114,45 @@ window.SekineApp = (function () {
     });
 
     // Render active view fresh
-    if (tabName === 'home') window.SekineHomeView.render();
-    if (tabName === 'prayers') window.SekinePrayersView.render();
-    if (tabName === 'quran') window.SekineQuranView.render();
-    if (tabName === 'dhikr') window.SekineDhikrView.render();
-    if (tabName === 'charts') window.SekineChartsView.render();
+    try {
+      if (tabName === 'home' && window.SekineHomeView) window.SekineHomeView.render();
+      if (tabName === 'prayers' && window.SekinePrayersView) window.SekinePrayersView.render();
+      if (tabName === 'quran' && window.SekineQuranView) window.SekineQuranView.render();
+      if (tabName === 'dhikr' && window.SekineDhikrView) window.SekineDhikrView.render();
+      if (tabName === 'charts' && window.SekineChartsView) window.SekineChartsView.render();
+    } catch (err) {
+      console.error('SekineApp: Sekme render hatası:', tabName, err);
+    }
 
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    try {
+      window.scrollTo(0, 0);
+    } catch (_) {}
   }
 
   function refreshCrossViews(sourceView) {
-    if (sourceView !== 'home') window.SekineHomeView.render();
-    if (sourceView !== 'charts' && activeTab === 'charts') window.SekineChartsView.render();
+    try {
+      if (sourceView !== 'home' && window.SekineHomeView) window.SekineHomeView.render();
+      if (sourceView !== 'charts' && activeTab === 'charts' && window.SekineChartsView) window.SekineChartsView.render();
+    } catch (err) {
+      console.error('SekineApp: Görünüm yenileme hatası:', err);
+    }
   }
 
   function renderAllViews() {
-    window.SekineHomeView.render();
-    window.SekinePrayersView.render();
-    window.SekineQuranView.render();
-    window.SekineDhikrView.render();
-    window.SekineChartsView.render();
+    [
+      window.SekineHomeView,
+      window.SekinePrayersView,
+      window.SekineQuranView,
+      window.SekineDhikrView,
+      window.SekineChartsView
+    ].forEach((view) => {
+      if (!view || typeof view.render !== 'function') return;
+      try {
+        view.render();
+      } catch (err) {
+        console.error('SekineApp: Görünüm render hatası:', err);
+      }
+    });
   }
 
   function registerServiceWorker() {
@@ -142,10 +161,26 @@ window.SekineApp = (function () {
       location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     if (location.protocol !== 'https:' && !isLocalhost) return;
 
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let refreshing = false;
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch((err) => {
-        console.warn('Service Worker kaydı atlandı:', err);
-      });
+      navigator.serviceWorker
+        .register('./sw.js', { updateViaCache: 'none' })
+        .then((reg) => {
+          if (reg && typeof reg.update === 'function') {
+            reg.update().catch(() => {});
+          }
+        })
+        .catch((err) => {
+          console.warn('Service Worker kaydı atlandı:', err);
+        });
     });
   }
 
@@ -216,16 +251,25 @@ window.SekineApp = (function () {
     syncSettingsUI();
     renderHeaderDate();
 
-    window.SekineHomeView.init();
-    window.SekinePrayersView.init();
-    window.SekineQuranView.init();
-    window.SekineDhikrView.init();
-    window.SekineChartsView.init();
+    [
+      window.SekineHomeView,
+      window.SekinePrayersView,
+      window.SekineQuranView,
+      window.SekineDhikrView,
+      window.SekineChartsView
+    ].forEach((view) => {
+      if (!view || typeof view.init !== 'function') return;
+      try {
+        view.init();
+      } catch (err) {
+        console.error('SekineApp: Modül başlatma hatası:', err);
+      }
+    });
 
     bindGlobalEvents();
     renderAllViews();
 
-    // Handle PWA shortcut deep links (#dhikr, #prayers, #charts)
+    // Handle PWA shortcut deep links (#dhikr, #prayers, #quran, #charts)
     const initialHash = (location.hash || '').replace('#', '').trim();
     if (VALID_TABS.includes(initialHash)) {
       switchTab(initialHash);
