@@ -14,19 +14,96 @@ window.SekineHomeView = (function () {
     return 'Hayırlı Geceler';
   }
 
-  function getHijriDateLabel(date) {
-    try {
-      const fmt = new Intl.DateTimeFormat('tr-TR-u-ca-islamic-umalqura', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      });
-      const text = fmt.format(date);
-      if (text && !/invalid/i.test(text)) {
-        return text.replace(/\s*AH$/i, '').trim();
+  const HIJRI_MONTHS_TR = [
+    'Muharrem',
+    'Safer',
+    'Rebîülevvel',
+    'Rebîülâhir',
+    'Cemâziyelevvel',
+    'Cemâziyelâhir',
+    'Receb',
+    'Şaban',
+    'Ramazan',
+    'Şevval',
+    'Zilkâde',
+    'Zilhicce'
+  ];
+
+  function computeHijriKuwaiti(date) {
+    let day = date.getDate();
+    let m = date.getMonth() + 1;
+    let y = date.getFullYear();
+    if (m < 3) {
+      y -= 1;
+      m += 12;
+    }
+    const a = Math.floor(y / 100);
+    let b = 2 - a + Math.floor(a / 4);
+    if (y < 1583) b = 0;
+    if (y === 1582) {
+      if (m > 10) b = -10;
+      if (m === 10) {
+        b = 0;
+        if (day > 4) b = -10;
       }
-    } catch (_) {
-      // Fallback
+    }
+    const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + b - 1524;
+    const iyear = 10631 / 30;
+    const epochastro = 1948084;
+    const shift1 = 8.01 / 60;
+    let z = jd - epochastro;
+    const cyc = Math.floor(z / 10631);
+    z -= 10631 * cyc;
+    const j = Math.floor((z - shift1) / iyear);
+    const iy = 30 * cyc + j;
+    z -= Math.floor(j * iyear + shift1);
+    let im = Math.floor((z + 28.5001) / 29.5);
+    if (im === 13) im = 12;
+    const id = z - Math.floor(29.5001 * im - 29);
+    return { day: id, month: im, year: iy };
+  }
+
+  /**
+   * Android WebView / Chrome ICU'da Türkçe Hicrî ay/çağ verisinin
+   * Miladî ("MÖ ... Temmuz") olarak yanlış eşleşmesini önlemek için
+   * yalnızca sayısal (gün/ay/yıl) değerleri alır ve Türkçe Hicrî ay
+   * isimlerini doğrudan eşler; desteklenmiyorsa matematiksel hesaplama kullanır.
+   */
+  function getHijriDateLabel(date) {
+    const targetDate = date instanceof Date ? date : new Date();
+    const calendars = ['islamic-umalqura', 'islamic-civil', 'islamic-tbla'];
+
+    for (let i = 0; i < calendars.length; i++) {
+      try {
+        const fmt = new Intl.DateTimeFormat('en-u-ca-' + calendars[i], {
+          day: 'numeric',
+          month: 'numeric',
+          year: 'numeric'
+        });
+        const resolvedCal = fmt.resolvedOptions && fmt.resolvedOptions().calendar;
+        if (resolvedCal && !String(resolvedCal).startsWith('islamic')) continue;
+
+        const parts = fmt.formatToParts(targetDate);
+        let hDay = 0;
+        let hMonth = 0;
+        let hYear = 0;
+        for (let p = 0; p < parts.length; p++) {
+          if (parts[p].type === 'day') hDay = parseInt(parts[p].value, 10);
+          if (parts[p].type === 'month') hMonth = parseInt(parts[p].value, 10);
+          if (parts[p].type === 'year') hYear = parseInt(parts[p].value, 10);
+        }
+
+        if (hYear >= 1300 && hYear <= 1700 && hMonth >= 1 && hMonth <= 12 && hDay >= 1 && hDay <= 30) {
+          return hDay + ' ' + HIJRI_MONTHS_TR[hMonth - 1] + ' ' + hYear;
+        }
+      } catch (_) {
+        // Sonraki takvim / matematiksel yedek dene
+      }
+    }
+
+    const fallback = computeHijriKuwaiti(targetDate);
+    if (fallback.month >= 1 && fallback.month <= 12) {
+      return fallback.day + ' ' + HIJRI_MONTHS_TR[fallback.month - 1] + ' ' + fallback.year;
     }
     return 'Hicrî Takvim';
   }
@@ -99,6 +176,8 @@ window.SekineHomeView = (function () {
   function render() {
     const todayKey = window.SekineStorage.getTodayKey();
     const pStats = window.SekineStorage.getDayPrayerStats(todayKey);
+    const qStats = window.SekineStorage.getDayQuranStats(todayKey);
+    const hatim = window.SekineStorage.getQuranHatimStatus();
     const todayDhikr = window.SekineStorage.getDayTotalDhikr(todayKey);
     const activeDhikr = window.SekineStorage.getActiveDhikr();
 
@@ -114,6 +193,16 @@ window.SekineHomeView = (function () {
       window.SekineApp.formatNumber(todayDhikr);
     document.getElementById('home-active-dhikr-name').textContent =
       'Aktif: ' + activeDhikr.name;
+
+    const qParts = [];
+    const totalSurahsToday = qStats.dailyCompleted + qStats.surahCount;
+    if (totalSurahsToday > 0) qParts.push(totalSurahsToday + ' Sure');
+    if (qStats.juzCount > 0) qParts.push(qStats.juzCount + ' Cüz');
+    if (qStats.pages > 0) qParts.push(qStats.pages + ' Sayfa');
+    document.getElementById('home-quran-summary').textContent =
+      qParts.length ? qParts.join(' • ') : '0 Sure';
+    document.getElementById('home-quran-hatim').textContent =
+      'Hatim: ' + hatim.doneCount + ' / 30 Cüz';
 
     const { entry } = getWisdomEntry();
     const dayLabel = document.getElementById('wisdom-day-label');
@@ -146,6 +235,11 @@ window.SekineHomeView = (function () {
     document.getElementById('home-jump-dhikr').addEventListener('click', () => {
       window.SekineApp.vibrate(10);
       window.SekineApp.switchTab('dhikr');
+    });
+
+    document.getElementById('home-jump-quran').addEventListener('click', () => {
+      window.SekineApp.vibrate(10);
+      window.SekineApp.switchTab('quran');
     });
 
     document.getElementById('btn-wisdom-prev').addEventListener('click', () => {

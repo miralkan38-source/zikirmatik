@@ -53,6 +53,13 @@
       "description": "Günlük namazları işaretle",
       "url": "./index.html#prayers",
       "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Kur'an Takibi",
+      "short_name": "Kur'an",
+      "description": "Cüz, sure ve günlük Kur'an takibi",
+      "url": "./index.html#quran",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sekine-pwa-v1.1.0';
+const CACHE_NAME = 'sekine-pwa-v1.2.1';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const PRECACHE_ASSETS = [
   './js/storage.js',
   './js/views/home.js',
   './js/views/prayers.js',
+  './js/views/quran.js',
   './js/views/dhikr.js',
   './js/views/charts.js',
   './js/app.js',

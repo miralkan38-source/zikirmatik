@@ -60,9 +60,15 @@ window.SekineStorage = (function () {
         activeDhikrId: window.SekineData.DEFAULT_DHIKRS[0].id
       },
       customNafiles: [],
+      customQuranDaily: [],
+      quranHatim: {
+        completedJuz: {},
+        completedCount: 0
+      },
       dhikrs: cloneDefaults(window.SekineData.DEFAULT_DHIKRS),
       prayersByDate: {},
       dhikrByDate: {},
+      quranByDate: {},
       externalLogs: []
     };
   }
@@ -92,6 +98,32 @@ window.SekineStorage = (function () {
           desc: typeof n.desc === 'string' ? n.desc.trim().slice(0, 90) : 'Özel nafile ibadet',
           isDefault: false
         }));
+    }
+
+    // Custom Quran Daily readings
+    if (Array.isArray(raw.customQuranDaily)) {
+      base.customQuranDaily = raw.customQuranDaily
+        .filter((q) => q && typeof q.id === 'string' && typeof q.name === 'string' && q.name.trim())
+        .map((q) => ({
+          id: q.id,
+          name: q.name.trim().slice(0, 60),
+          desc: typeof q.desc === 'string' ? q.desc.trim().slice(0, 90) : 'Özel günlük okuma',
+          surahNo: q.surahNo ? parseInt(q.surahNo, 10) || null : null,
+          isDefault: false
+        }));
+    }
+
+    // Quran Hatim progress
+    if (raw.quranHatim && typeof raw.quranHatim === 'object') {
+      base.quranHatim.completedCount = Math.max(0, parseInt(raw.quranHatim.completedCount, 10) || 0);
+      if (raw.quranHatim.completedJuz && typeof raw.quranHatim.completedJuz === 'object') {
+        Object.keys(raw.quranHatim.completedJuz).forEach((juzKey) => {
+          const num = parseInt(juzKey, 10);
+          if (num >= 1 && num <= 30 && raw.quranHatim.completedJuz[juzKey]) {
+            base.quranHatim.completedJuz[String(num)] = String(raw.quranHatim.completedJuz[juzKey]);
+          }
+        });
+      }
     }
 
     // Dhikrs
@@ -149,6 +181,49 @@ window.SekineStorage = (function () {
         });
         if (Object.keys(cleanDay).length) {
           base.dhikrByDate[dateKey] = cleanDay;
+        }
+      });
+    }
+
+    // Quran records by date
+    if (raw.quranByDate && typeof raw.quranByDate === 'object') {
+      Object.keys(raw.quranByDate).forEach((dateKey) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
+        const entry = raw.quranByDate[dateKey];
+        if (!entry || typeof entry !== 'object') return;
+        const cleanDaily = {};
+        const cleanJuz = {};
+        const cleanSurahs = {};
+        if (entry.daily && typeof entry.daily === 'object') {
+          Object.keys(entry.daily).forEach((k) => {
+            if (entry.daily[k]) cleanDaily[k] = true;
+          });
+        }
+        if (entry.juz && typeof entry.juz === 'object') {
+          Object.keys(entry.juz).forEach((k) => {
+            const n = parseInt(k, 10);
+            if (n >= 1 && n <= 30 && entry.juz[k]) cleanJuz[String(n)] = true;
+          });
+        }
+        if (entry.surahs && typeof entry.surahs === 'object') {
+          Object.keys(entry.surahs).forEach((k) => {
+            const n = parseInt(k, 10);
+            if (n >= 1 && n <= 114 && entry.surahs[k]) cleanSurahs[String(n)] = true;
+          });
+        }
+        const pages = Math.max(0, Math.min(604, parseInt(entry.pages, 10) || 0));
+        if (
+          Object.keys(cleanDaily).length ||
+          Object.keys(cleanJuz).length ||
+          Object.keys(cleanSurahs).length ||
+          pages > 0
+        ) {
+          base.quranByDate[dateKey] = {
+            daily: cleanDaily,
+            juz: cleanJuz,
+            surahs: cleanSurahs,
+            pages
+          };
         }
       });
     }
@@ -410,6 +485,177 @@ window.SekineStorage = (function () {
     return total;
   }
 
+  // ==================== Quran (Cüz, Sure & Günlük Okuma) ====================
+  function ensureQuranDay(dateKey) {
+    if (!state.quranByDate[dateKey]) {
+      state.quranByDate[dateKey] = { daily: {}, juz: {}, surahs: {}, pages: 0 };
+    }
+    return state.quranByDate[dateKey];
+  }
+
+  function cleanupQuranDay(dateKey) {
+    const rec = state.quranByDate[dateKey];
+    if (!rec) return;
+    if (
+      Object.keys(rec.daily).length === 0 &&
+      Object.keys(rec.juz).length === 0 &&
+      Object.keys(rec.surahs).length === 0 &&
+      (rec.pages || 0) === 0
+    ) {
+      delete state.quranByDate[dateKey];
+    }
+  }
+
+  function getAllQuranDailyItems() {
+    return window.SekineData.DEFAULT_QURAN_DAILY.concat(state.customQuranDaily);
+  }
+
+  function addCustomQuranDaily(name, desc, surahNo) {
+    const cleanName = String(name || '').trim().slice(0, 60);
+    if (!cleanName) return null;
+    const item = {
+      id: 'qdaily_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      name: cleanName,
+      desc: String(desc || '').trim().slice(0, 90) || 'Özel günlük okuma',
+      surahNo: surahNo ? parseInt(surahNo, 10) || null : null,
+      isDefault: false
+    };
+    state.customQuranDaily.push(item);
+    saveState();
+    return item;
+  }
+
+  function deleteCustomQuranDaily(id) {
+    const prev = state.customQuranDaily.length;
+    state.customQuranDaily = state.customQuranDaily.filter((q) => q.id !== id);
+    if (state.customQuranDaily.length !== prev) {
+      saveState();
+      return true;
+    }
+    return false;
+  }
+
+  function getDayQuran(dateKey) {
+    const rec = state.quranByDate[dateKey];
+    return {
+      daily: rec && rec.daily ? Object.assign({}, rec.daily) : {},
+      juz: rec && rec.juz ? Object.assign({}, rec.juz) : {},
+      surahs: rec && rec.surahs ? Object.assign({}, rec.surahs) : {},
+      pages: rec && rec.pages ? rec.pages : 0
+    };
+  }
+
+  function toggleQuranDaily(dateKey, itemId) {
+    const rec = ensureQuranDay(dateKey);
+    const next = !rec.daily[itemId];
+    if (next) {
+      rec.daily[itemId] = true;
+    } else {
+      delete rec.daily[itemId];
+    }
+    cleanupQuranDay(dateKey);
+    saveState();
+    return next;
+  }
+
+  function toggleQuranJuz(dateKey, juzNo) {
+    const key = String(juzNo);
+    const rec = ensureQuranDay(dateKey);
+    const next = !rec.juz[key];
+    if (next) {
+      rec.juz[key] = true;
+      state.quranHatim.completedJuz[key] = dateKey;
+    } else {
+      delete rec.juz[key];
+      if (state.quranHatim.completedJuz[key] === dateKey) {
+        delete state.quranHatim.completedJuz[key];
+      }
+    }
+    cleanupQuranDay(dateKey);
+    saveState();
+    return next;
+  }
+
+  function toggleQuranSurah(dateKey, surahNo) {
+    const key = String(surahNo);
+    const rec = ensureQuranDay(dateKey);
+    const next = !rec.surahs[key];
+    if (next) {
+      rec.surahs[key] = true;
+    } else {
+      delete rec.surahs[key];
+    }
+    cleanupQuranDay(dateKey);
+    saveState();
+    return next;
+  }
+
+  function adjustQuranPages(dateKey, delta) {
+    const rec = ensureQuranDay(dateKey);
+    rec.pages = Math.max(0, Math.min(604, (rec.pages || 0) + delta));
+    const result = rec.pages;
+    cleanupQuranDay(dateKey);
+    saveState();
+    return result;
+  }
+
+  function getQuranHatimStatus() {
+    const completedJuz = Object.assign({}, state.quranHatim.completedJuz);
+    const doneCount = Object.keys(completedJuz).length;
+    return {
+      completedJuz,
+      doneCount,
+      totalJuz: 30,
+      percent: Math.round((doneCount / 30) * 100),
+      completedHatims: state.quranHatim.completedCount || 0
+    };
+  }
+
+  function startNewHatim(incrementCompleted) {
+    if (incrementCompleted) {
+      state.quranHatim.completedCount = (state.quranHatim.completedCount || 0) + 1;
+    }
+    state.quranHatim.completedJuz = {};
+    saveState();
+    return getQuranHatimStatus();
+  }
+
+  function getAllTimeReadSurahsMap() {
+    const map = {};
+    Object.keys(state.quranByDate).forEach((dateKey) => {
+      const rec = state.quranByDate[dateKey];
+      if (rec && rec.surahs) {
+        Object.keys(rec.surahs).forEach((s) => {
+          if (rec.surahs[s]) map[s] = true;
+        });
+      }
+    });
+    return map;
+  }
+
+  function getDayQuranStats(dateKey) {
+    const day = getDayQuran(dateKey);
+    const dailyList = getAllQuranDailyItems();
+    const dailyCompleted = dailyList.filter((item) => Boolean(day.daily[item.id])).length;
+    const dailyTotal = dailyList.length;
+    const juzCount = Object.keys(day.juz).length;
+    const surahCount = Object.keys(day.surahs).length;
+    const pages = day.pages || 0;
+    const dailyPercent = dailyTotal > 0 ? Math.round((dailyCompleted / dailyTotal) * 100) : 0;
+    const totalActions = dailyCompleted + juzCount + surahCount + (pages > 0 ? 1 : 0);
+
+    return {
+      dailyCompleted,
+      dailyTotal,
+      dailyPercent,
+      juzCount,
+      surahCount,
+      pages,
+      totalActions,
+      hasActivity: totalActions > 0
+    };
+  }
+
   // ==================== Analytics & Heatmap ====================
   function getWeeklyPrayerAverage() {
     const today = getTodayKey();
@@ -424,7 +670,8 @@ window.SekineStorage = (function () {
   function hasAnyActivityOnDate(dateKey) {
     const pStats = getDayPrayerStats(dateKey);
     if (pStats.completedVakit > 0 || pStats.completedNafile > 0) return true;
-    return getDayTotalDhikr(dateKey) > 0;
+    if (getDayTotalDhikr(dateKey) > 0) return true;
+    return getDayQuranStats(dateKey).hasActivity;
   }
 
   function getWorshipStreak() {
@@ -449,12 +696,18 @@ window.SekineStorage = (function () {
   }
 
   /**
-   * Isı haritası seviyesi (0..4): günlük namaz ve zikir düzenini birleştirir.
+   * Isı haritası seviyesi (0..4): günlük namaz, Kur'an ve zikir düzenini birleştirir.
    */
   function getDayIntensityLevel(dateKey) {
     const p = getDayPrayerStats(dateKey);
     const d = getDayTotalDhikr(dateKey);
-    const score = p.completedVakit * 14 + Math.min(p.completedNafile, 3) * 4 + (d >= 100 ? 16 : d >= 33 ? 10 : d > 0 ? 5 : 0);
+    const q = getDayQuranStats(dateKey);
+    const qScore = q.hasActivity ? Math.min(18, q.dailyCompleted * 4 + q.juzCount * 10 + q.surahCount * 4 + (q.pages > 0 ? 6 : 0)) : 0;
+    const score =
+      p.completedVakit * 13 +
+      Math.min(p.completedNafile, 3) * 4 +
+      (d >= 100 ? 15 : d >= 33 ? 9 : d > 0 ? 5 : 0) +
+      qScore;
 
     if (score === 0) return 0;
     if (score < 28) return 1;
@@ -480,7 +733,7 @@ window.SekineStorage = (function () {
       throw new Error('Geçersiz yedek dosyası biçimi.');
     }
     const hasExpectedKeys =
-      'prayersByDate' in rawData || 'dhikrByDate' in rawData || 'dhikrs' in rawData;
+      'prayersByDate' in rawData || 'dhikrByDate' in rawData || 'dhikrs' in rawData || 'quranByDate' in rawData;
     if (!hasExpectedKeys) {
       throw new Error('Bu JSON dosyası Sekîne yedek verisi içermiyor.');
     }
@@ -488,6 +741,7 @@ window.SekineStorage = (function () {
     const sanitized = sanitizeState(rawData);
     const prayerDays = Object.keys(sanitized.prayersByDate).length;
     const dhikrDays = Object.keys(sanitized.dhikrByDate).length;
+    const quranDays = Object.keys(sanitized.quranByDate).length;
     let totalDhikrs = 0;
     Object.keys(sanitized.dhikrByDate).forEach((k) => {
       Object.values(sanitized.dhikrByDate[k]).forEach((v) => {
@@ -500,6 +754,7 @@ window.SekineStorage = (function () {
       summary: {
         prayerDays,
         dhikrDays,
+        quranDays,
         dhikrTypes: sanitized.dhikrs.length,
         totalDhikrs
       }
@@ -547,6 +802,18 @@ window.SekineStorage = (function () {
     resetTodayDhikr,
     getDayTotalDhikr,
     getAllTimeTotalDhikr,
+    getAllQuranDailyItems,
+    addCustomQuranDaily,
+    deleteCustomQuranDaily,
+    getDayQuran,
+    toggleQuranDaily,
+    toggleQuranJuz,
+    toggleQuranSurah,
+    adjustQuranPages,
+    getQuranHatimStatus,
+    startNewHatim,
+    getAllTimeReadSurahsMap,
+    getDayQuranStats,
     getWeeklyPrayerAverage,
     getWorshipStreak,
     getDayIntensityLevel,

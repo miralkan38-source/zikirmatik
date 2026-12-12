@@ -421,6 +421,18 @@ button {
   background: rgba(255, 255, 255, 0.16);
 }
 
+.hero-stat-tile--wide {
+  grid-column: 1 / -1;
+  padding: 11px 13px;
+}
+
+.stat-tile-wide-body {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .stat-tile-head {
   display: flex;
   align-items: center;
@@ -1035,18 +1047,21 @@ button {
   transition: stroke-dashoffset 0.26s ease 0.04s;
 }
 
-.prayer-row.checked .check-box {
+.prayer-row.checked .check-box,
+.surah-row.checked .check-box {
   background: var(--emerald-deep);
   border-color: var(--emerald-deep);
   transform: scale(1.06);
 }
 
-[data-theme="dark"] .prayer-row.checked .check-box {
+[data-theme="dark"] .prayer-row.checked .check-box,
+[data-theme="dark"] .surah-row.checked .check-box {
   background: var(--emerald);
   border-color: var(--emerald);
 }
 
-.prayer-row.checked .check-box svg {
+.prayer-row.checked .check-box svg,
+.surah-row.checked .check-box svg {
   stroke-dashoffset: 0;
 }
 
@@ -1072,7 +1087,387 @@ button {
   transform: scale(0.95);
 }
 
-/* ==================== 3. ZİKİRMATİK ==================== */
+/* ==================== 3. KUR'AN TAKİBİ ==================== */
+.quran-mode-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.hatim-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hatim-title {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.hatim-sub {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--gold-text);
+  font-weight: 600;
+}
+
+.hatim-sub:empty {
+  display: none;
+}
+
+.hatim-progress-track {
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.hatim-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--emerald), var(--gold));
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.juz-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+
+.juz-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 9px 4px;
+  border-radius: 12px;
+  background: var(--bg-surface-soft);
+  border: 1.5px solid var(--border-subtle);
+  color: var(--text-primary);
+  transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.juz-cell:active {
+  transform: scale(0.93);
+}
+
+.juz-num {
+  font-size: 0.84rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.juz-range {
+  font-size: 0.60rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.juz-cell.in-hatim {
+  background: var(--emerald-soft);
+  border-color: var(--emerald-border);
+  color: var(--emerald-deep);
+}
+
+[data-theme="dark"] .juz-cell.in-hatim {
+  color: #9AD2BC;
+}
+
+.juz-cell.in-hatim .juz-range {
+  color: var(--emerald-deep);
+  opacity: 0.78;
+}
+
+[data-theme="dark"] .juz-cell.in-hatim .juz-range {
+  color: #9AD2BC;
+}
+
+.juz-cell.day-done {
+  background: var(--emerald-deep);
+  border-color: var(--emerald-deep);
+  color: #FFFFFF;
+  box-shadow: inset 0 0 0 1.5px rgba(237, 213, 172, 0.48);
+}
+
+.juz-cell.day-done .juz-range {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.juz-check-dot {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.juz-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  font-size: 0.70rem;
+  color: var(--text-muted);
+}
+
+.juz-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.juz-leg-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.juz-leg-dot--day {
+  background: var(--emerald-deep);
+}
+
+.juz-leg-dot--hatim {
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+}
+
+/* Günlük Sayfa Sayacı */
+.quran-pages-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-subtle);
+}
+
+.quran-pages-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.quran-pages-label {
+  font-size: 0.70rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.quran-pages-val {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.quran-pages-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.page-step-btn {
+  height: 32px;
+  min-width: 36px;
+  padding: 0 9px;
+  border-radius: 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+  color: var(--emerald-deep);
+  transition: transform 0.12s ease;
+}
+
+[data-theme="dark"] .page-step-btn {
+  color: #9AD2BC;
+}
+
+.page-step-btn:active {
+  transform: scale(0.92);
+}
+
+.page-step-btn--minus {
+  background: var(--danger-soft);
+  border-color: rgba(199, 122, 122, 0.25);
+  color: var(--danger);
+}
+
+.page-step-btn--gold {
+  background: var(--gold-soft);
+  border-color: var(--gold-border);
+  color: var(--gold-text);
+}
+
+/* 114 Sure Arama & Liste */
+.surah-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 13px;
+  background: var(--bg-surface-soft);
+  border: 1.5px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.surah-search-wrap:focus-within {
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 3px var(--emerald-soft);
+}
+
+.surah-search-wrap input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 0.86rem;
+  color: var(--text-primary);
+}
+
+.surah-filter-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.surah-filter-pill {
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 0.73rem;
+  font-weight: 700;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.surah-filter-pill.active {
+  background: var(--emerald-deep);
+  border-color: var(--emerald-deep);
+  color: #FFFFFF;
+}
+
+.surah-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.surah-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: var(--bg-surface-soft);
+  border: 1.5px solid var(--border-subtle);
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.surah-row:active {
+  transform: scale(0.985);
+}
+
+.surah-row.checked {
+  background: var(--emerald-soft);
+  border-color: var(--emerald-border);
+}
+
+.surah-no-badge {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+.surah-row.checked .surah-no-badge {
+  background: var(--emerald-deep);
+  color: #FFFFFF;
+}
+
+.surah-row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.surah-row-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.89rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.surah-read-tag {
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--gold-soft);
+  color: var(--gold-text);
+}
+
+.surah-row-meta {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.surah-pin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  color: var(--text-muted);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.surah-pin-btn.pinned {
+  color: var(--gold-text);
+  background: var(--gold-soft);
+  border-color: var(--gold-border);
+}
+
+.surah-empty {
+  text-align: center;
+  padding: 24px 12px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* ==================== 4. ZİKİRMATİK ==================== */
 .tab-view--dhikr {
   flex: 1;
   min-height: calc(100dvh - var(--header-h) - var(--nav-h) - var(--sat) - var(--sab) - 34px);
@@ -1974,7 +2369,7 @@ button {
   background: var(--danger-soft);
 }
 
-/* ==================== Fixed Bottom 4-Tab Nav ==================== */
+/* ==================== Fixed Bottom 5-Tab Nav ==================== */
 .bottom-nav {
   position: fixed;
   bottom: 0;
@@ -1984,8 +2379,8 @@ button {
   max-width: 520px;
   z-index: 50;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding: 6px calc(8px + var(--sar)) calc(8px + var(--sab)) calc(8px + var(--sal));
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px calc(6px + var(--sar)) calc(8px + var(--sab)) calc(6px + var(--sal));
   background: var(--bg-nav);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -1999,7 +2394,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  padding: 6px 4px;
+  padding: 5px 2px;
   border-radius: 14px;
   color: var(--text-muted);
   transition: color 0.2s ease, background-color 0.2s ease, transform 0.12s ease;
@@ -2013,16 +2408,17 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 28px;
+  width: 40px;
+  height: 27px;
   border-radius: var(--radius-pill);
   transition: background-color 0.22s ease;
 }
 
 .nav-label {
-  font-size: 0.69rem;
+  font-size: 0.65rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
 }
 
 .nav-tab.active {
@@ -2140,7 +2536,8 @@ button {
   color: var(--text-secondary);
 }
 
-.form-group input {
+.form-group input,
+.form-group select {
   height: 46px;
   padding: 0 14px;
   border-radius: 13px;
@@ -2152,7 +2549,8 @@ button {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.form-group input:focus {
+.form-group input:focus,
+.form-group select:focus {
   border-color: var(--emerald);
   box-shadow: 0 0 0 3px var(--emerald-soft);
 }

@@ -134,6 +134,20 @@ window.SekineChartsView = (function () {
         '</div>';
     });
 
+    // Kur'an row
+    html += '<div class="wm-row-label">Kur’an</div>';
+    days.forEach((d) => {
+      const qStats = window.SekineStorage.getDayQuranStats(d.key);
+      const hasQ = qStats.hasActivity;
+      const badge = qStats.juzCount > 0 ? qStats.juzCount + 'C' : (qStats.dailyCompleted + qStats.surahCount > 0 ? '✓' : (qStats.pages > 0 ? '✓' : ''));
+      html +=
+        '<div class="wm-cell">' +
+          '<span class="wm-dot' + (hasQ ? ' done' : '') + '" title="' + d.key + ' Kur’an">' +
+            badge +
+          '</span>' +
+        '</div>';
+    });
+
     // Dhikr row
     html += '<div class="wm-row-label">Zikir</div>';
     days.forEach((d) => {
@@ -160,17 +174,27 @@ window.SekineChartsView = (function () {
     }).format(d);
 
     const stats = window.SekineStorage.getDayPrayerStats(dateKey);
+    const qStats = window.SekineStorage.getDayQuranStats(dateKey);
     const dhikrTotal = window.SekineStorage.getDayTotalDhikr(dateKey);
+    const qSummaryParts = [];
+    if (qStats.dailyCompleted + qStats.surahCount > 0) qSummaryParts.push((qStats.dailyCompleted + qStats.surahCount) + ' sure');
+    if (qStats.juzCount > 0) qSummaryParts.push(qStats.juzCount + ' cüz');
+    if (qStats.pages > 0) qSummaryParts.push(qStats.pages + ' sayfa');
+    const qText = qSummaryParts.length ? qSummaryParts.join(', ') : '—';
 
     detailEl.innerHTML =
       '<div class="heatmap-detail-row">' +
         '<div>' +
           '<strong>' + escapeHtml(label) + '</strong><br>' +
-          'Vakit Namazları: <strong>' + stats.completedVakit + '/' + stats.totalVakit + '</strong> (%' + stats.percent + ') • ' +
+          'Namaz: <strong>' + stats.completedVakit + '/' + stats.totalVakit + '</strong> (%' + stats.percent + ') • ' +
           'Nafile: <strong>' + stats.completedNafile + '</strong> • ' +
-          'Zikir: <strong>' + window.SekineApp.formatNumber(dhikrTotal) + '</strong> adet' +
+          'Kur’an: <strong>' + qText + '</strong> • ' +
+          'Zikir: <strong>' + window.SekineApp.formatNumber(dhikrTotal) + '</strong>' +
         '</div>' +
-        '<button type="button" class="heatmap-jump-btn" data-open-prayer-date="' + dateKey + '">Namazlarda Aç ›</button>' +
+        '<div class="quick-preset-row">' +
+          '<button type="button" class="heatmap-jump-btn" data-open-prayer-date="' + dateKey + '">Namazlarda Aç ›</button>' +
+          '<button type="button" class="heatmap-jump-btn" data-open-quran-date="' + dateKey + '">Kur’an’da Aç ›</button>' +
+        '</div>' +
       '</div>';
   }
 
@@ -262,8 +286,8 @@ window.SekineChartsView = (function () {
         window.SekineApp.confirmAction({
           title: 'Yedeği Geri Yükle',
           message:
-            'Bu yedekte ' + s.prayerDays + ' günlük namaz kaydı, ' + s.dhikrDays +
-            ' günlük zikir geçmişi, ' + s.dhikrTypes + ' zikir türü ve toplam ' +
+            'Bu yedekte ' + s.prayerDays + ' günlük namaz, ' + (s.quranDays || 0) +
+            ' günlük Kur’an, ' + s.dhikrDays + ' günlük zikir kaydı ve toplam ' +
             window.SekineApp.formatNumber(s.totalDhikrs) +
             ' zikir bulunuyor. Mevcut verileriniz bu yedekle değiştirilsin mi?',
           okText: 'Geri Yükle',
@@ -339,13 +363,21 @@ window.SekineChartsView = (function () {
       renderMonthlyHeatmap();
     });
 
-    // Jump from selected heatmap day to Prayers view for that date
+    // Jump from selected heatmap day to Prayers or Quran view for that date
     document.getElementById('heatmap-day-detail').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-open-prayer-date]');
-      if (!btn) return;
-      window.SekineApp.vibrate(10);
-      window.SekinePrayersView.setDate(btn.dataset.openPrayerDate);
-      window.SekineApp.switchTab('prayers');
+      const pBtn = e.target.closest('[data-open-prayer-date]');
+      if (pBtn) {
+        window.SekineApp.vibrate(10);
+        window.SekinePrayersView.setDate(pBtn.dataset.openPrayerDate);
+        window.SekineApp.switchTab('prayers');
+        return;
+      }
+      const qBtn = e.target.closest('[data-open-quran-date]');
+      if (qBtn) {
+        window.SekineApp.vibrate(10);
+        window.SekineQuranView.setDate(qBtn.dataset.openQuranDate);
+        window.SekineApp.switchTab('quran');
+      }
     });
 
     // JSON Export

@@ -4,7 +4,7 @@
 window.SekineApp = (function () {
   'use strict';
 
-  const VALID_TABS = ['home', 'prayers', 'dhikr', 'charts'];
+  const VALID_TABS = ['home', 'prayers', 'quran', 'dhikr', 'charts'];
   let activeTab = 'home';
   let toastTimer = null;
   let confirmCallback = null;
@@ -116,6 +116,7 @@ window.SekineApp = (function () {
     // Render active view fresh
     if (tabName === 'home') window.SekineHomeView.render();
     if (tabName === 'prayers') window.SekinePrayersView.render();
+    if (tabName === 'quran') window.SekineQuranView.render();
     if (tabName === 'dhikr') window.SekineDhikrView.render();
     if (tabName === 'charts') window.SekineChartsView.render();
 
@@ -130,6 +131,7 @@ window.SekineApp = (function () {
   function renderAllViews() {
     window.SekineHomeView.render();
     window.SekinePrayersView.render();
+    window.SekineQuranView.render();
     window.SekineDhikrView.render();
     window.SekineChartsView.render();
   }
@@ -216,6 +218,7 @@ window.SekineApp = (function () {
 
     window.SekineHomeView.init();
     window.SekinePrayersView.init();
+    window.SekineQuranView.init();
     window.SekineDhikrView.init();
     window.SekineChartsView.init();
 
